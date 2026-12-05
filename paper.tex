@@ -1,0 +1,57 @@
+\documentclass[conference]{IEEEtran}
+\begin{document}
+\title{Python-Based Intelligent Source Code Quality Assessment and Automated Bug Detection System}
+\author{\IEEEauthorblockN{[Author name(s)]}
+\IEEEauthorblockA{Presidency College, Bengaluru, India}}
+\maketitle
+
+\begin{abstract}
+We present a local Python code-review system that combines a compiler check, selected Ruff diagnostics, AST patterns, and limited path-sensitive value tracking. A Streamlit interface displays line-level evidence and function metrics. In a controlled pilot on 20 hand-written snippets with 14 annotated findings, the compiler and Ruff baseline achieved a micro-averaged F1 of 0.526. Adding custom AST rules yielded 0.727, and evaluating those rules with value tracking in supported statements yielded 0.963. These results describe the pilot corpus.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Python, static analysis, abstract syntax tree, path-sensitive analysis, code quality
+\end{IEEEkeywords}
+
+\section{Introduction}
+Source code that compiles can still fail on a particular execution path. A value may become zero after assignment, or an object may be dereferenced on a branch known to hold a null value. We investigate whether bounded value tracking improves detection of selected cases over compiler and linter checks and over local AST patterns.
+
+\section{Related Work}
+Python's AST module provides a structured representation of source code \cite{ast}. Ruff provides configurable static checks, including unused imports and undefined names \cite{ruff}. BugsInPy supports evaluation on real defects from Python projects \cite{bugsinpy}. Our study focuses on a small controlled comparison of the value-tracking component and reports it through a local review interface.
+
+\section{Method}
+Each configuration compiles the input and reports the first compilation error, if present. Valid input is checked by Ruff 0.15.0 with a fixed rule selection. The AST configuration also detects selected mutable defaults, bare handlers, literal identity comparisons, and literal examples of zero division, invalid indexing, and operations on None.
+
+The flow configuration applies custom expression checks while traversing supported statements. A map tracks simple immutable scalar values through assignments. Comparisons to zero and identity comparisons with None refine branches, and statements after an early return are excluded on that branch. At a join, facts are retained only when every surviving branch agrees. Unsupported statements clear accumulated facts and their bodies are skipped by the flow pass. Numeric equality guards assume ordinary numeric comparison semantics.
+
+The Streamlit interface accepts pasted code, uploaded files, or a bundled example. It shows findings with source context and an explanation, and exports a JSON report. Each function has a complexity estimate, nesting depth, and source-line span. The complexity estimate adds decision points to a base value of one and treats nested function bodies separately.
+
+\section{Evaluation}
+The pilot contains 20 hand-written snippets with 14 finding labels, including safe boundary cases. Each prediction is matched to the expected source line and rule ID. Precision, recall, and F1 are computed from aggregate counts. The supplied JSON records mismatches and median time per input, including subprocess startup. Ruff and compilation are shared across the three configurations.
+
+\begin{table}[htbp]
+\caption{Pilot Findings by Configuration}
+\centering
+\begin{tabular}{lrrrr}
+\hline
+Configuration & TP & FP & FN & F1 \\
+\hline
+Compiler + Ruff & 5 & 0 & 9 & 0.526 \\
+Custom AST added & 8 & 0 & 6 & 0.727 \\
+Custom AST with flow & 13 & 0 & 1 & 0.963 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Results and Limitations}
+Value tracking detected five additional net findings over the AST configuration. The flow pass detected propagated and branch-dependent values but missed a literal zero division inside a loop that the AST configuration detected. The snippets were designed around the implemented rules, so the observed zero false positives does not establish precision on new projects. The analysis does not model loops, mutation of sequence variables, arbitrary Python operators, or effects across function calls. Independent labeling and evaluation on larger source files would help estimate generalization and performance.
+
+\section{Conclusion}
+A bounded path-sensitive pass can improve detection on selected Python examples. The prototype exposes the underlying source and evidence in a review interface, and the benchmark enables repeatable comparison of the three configurations.
+
+\begin{thebibliography}{00}
+\bibitem{ast} Python Software Foundation, \emph{ast---Abstract syntax trees}, Python 3.12 documentation. [Online]. Available: https://docs.python.org/3.12/library/ast.html
+\bibitem{ruff} Astral, \emph{Rules}, Ruff documentation. [Online]. Available: https://docs.astral.sh/ruff/rules/
+\bibitem{bugsinpy} R. Widyasari \emph{et al.}, \emph{BugsInPy: A database of existing bugs in Python programs to enable controlled testing and debugging studies}, in Proc. ESEC/FSE, 2020, doi: 10.1145/3368089.3417943.
+\end{thebibliography}
+\end{document}

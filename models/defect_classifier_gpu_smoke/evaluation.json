@@ -1,0 +1,89 @@
+{
+  "evaluation_kind": "demonstration",
+  "warning": "Demonstration-data scores are smoke-test output, not real-world accuracy.",
+  "model": "local-codeberta-defect-20261203T143051Z",
+  "labels": [
+    "no_labeled_defect",
+    "off_by_one_boundary",
+    "reversed_condition",
+    "premature_return"
+  ],
+  "samples": 16,
+  "confusion_matrix": [
+    [
+      6,
+      4,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0
+    ]
+  ],
+  "per_label": [
+    {
+      "label": "no_labeled_defect",
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6,
+      "samples": 10
+    },
+    {
+      "label": "off_by_one_boundary",
+      "precision": 0.16666666666666666,
+      "recall": 0.5,
+      "f1": 0.25,
+      "samples": 2
+    },
+    {
+      "label": "reversed_condition",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "samples": 2
+    },
+    {
+      "label": "premature_return",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "samples": 2
+    }
+  ],
+  "per_language": {
+    "JavaScript": {
+      "precision": 0.166667,
+      "recall": 0.3,
+      "f1": 0.142857,
+      "samples": 8
+    },
+    "Python": {
+      "precision": 0.15625,
+      "recall": 0.25,
+      "f1": 0.192308,
+      "samples": 8
+    }
+  },
+  "grouped_split": {
+    "train_samples": 16,
+    "evaluation_samples": 16,
+    "train_groups": 8,
+    "evaluation_groups": 8,
+    "group_overlap": []
+  }
+}

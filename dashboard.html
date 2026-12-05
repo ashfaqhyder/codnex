@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codnex · Code Quality Workspace</title>
+<style>
+:root { color-scheme:dark; font:15px/1.45 system-ui,sans-serif; --bg:#0e131b; --panel:#151e29; --track:#101822; --line:#303e50; --ink:#edf4fc; --muted:#adbdd0; --accent:#92efc5; --amber:#ffca6c; --rail:218px; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); }
+button,input,select { font:inherit; border:1px solid var(--line); border-radius:8px; padding:9px 12px; background:var(--track); color:inherit; max-width:100%; min-width:0; }
+button { cursor:pointer; font-weight:650; }
+button:hover:not(:disabled) { border-color:var(--accent); }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+a { color:inherit; text-decoration:none; }
+[hidden] { display:none !important; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.rail { position:fixed; inset:0 auto 0 0; width:var(--rail); display:flex; flex-direction:column; padding:25px 15px 16px; border-right:1px solid var(--line); background:#101720; }
+.brand { display:flex; gap:10px; align-items:center; font-size:23px; font-weight:780; letter-spacing:-.04em; padding:0 8px; }
+.lens { width:31px; height:31px; border:5px solid var(--accent); border-radius:50%; display:grid; place-items:center; }
+.lens::after { content:""; width:7px; height:7px; background:var(--accent); border-radius:50%; }
+nav { display:grid; gap:6px; margin-top:40px; }
+nav a { padding:11px 12px; border-radius:8px; color:var(--muted); font-weight:640; }
+nav a:hover,nav a:focus-visible,nav a[aria-current] { background:#203d38; color:var(--ink); }
+nav span { display:inline-block; width:25px; color:var(--accent); }
+.local { margin-top:auto; border-top:1px solid var(--line); padding:16px 6px 0; color:var(--muted); font-size:13px; }
+.local i { display:inline-block; width:8px; height:8px; background:var(--accent); border-radius:50%; margin-right:8px; }
+main { margin-left:var(--rail); padding:29px clamp(16px,3vw,48px) 48px; max-width:1680px; }
+.mast,.section-heading,.code-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+h1,h2,h3 { margin:0; letter-spacing:-.035em; line-height:1.15; }
+h1 { font-size:clamp(26px,3vw,46px); }
+h2 { font-size:21px; overflow-wrap:anywhere; }
+h3 { margin:18px 0 10px; font-size:17px; }
+p { color:var(--muted); margin:8px 0; overflow-wrap:anywhere; }
+section { scroll-margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:19px; margin:17px 0; min-width:0; }
+label { display:grid; gap:6px; color:var(--muted); }
+fieldset { display:flex; flex-wrap:wrap; gap:7px; min-width:0; border:0; padding:0; margin:15px 0; }
+legend { padding:0; margin-bottom:8px; color:var(--muted); }
+fieldset label { display:flex; align-items:center; border:1px solid var(--line); border-radius:8px; padding:7px 10px; cursor:pointer; }
+fieldset label:has(:checked) { background:#233e39; border-color:#568a78; color:var(--accent); }
+input[type=radio] { accent-color:var(--accent); }
+.primary { background:var(--accent); color:#102820; border-color:transparent; }
+.actions,.grid { display:flex; flex-wrap:wrap; gap:9px; align-items:end; }
+.grid > label { flex:1 1 225px; }
+form > .actions { margin-top:12px; }
+#status:empty,#history-note:empty,#compare-note:empty { display:none; }
+.error { color:#ffafaa; }
+.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:14px 0; }
+.metric { border:1px solid var(--line); border-radius:9px; background:var(--track); padding:12px 14px; color:var(--muted); }
+.metric strong { display:block; font-size:26px; line-height:1.2; color:var(--accent); }
+#compare-metrics .metric:first-child strong { color:var(--amber); }
+#compare-metrics .metric:nth-child(3) strong { color:#d9c7fc; }
+#report-meta { font:12px/1.55 ui-monospace,monospace; }
+#export-actions { margin-bottom:12px; }
+summary { cursor:pointer; color:var(--muted); }
+#inspector { padding:0; overflow:hidden; }
+.inspect-grid { display:grid; grid-template-columns:minmax(180px,26%) minmax(0,1fr); }
+.explorer,.code-panel { min-width:0; padding:16px; }
+.explorer { border-right:1px solid var(--line); background:var(--track); }
+#file-search { width:100%; margin:12px 0; }
+#file-list { max-height:370px; overflow:auto; }
+.file-row,.history-row { display:flex; width:100%; justify-content:space-between; gap:10px; align-items:center; text-align:left; margin:4px 0; }
+.file-row { background:transparent; font-family:ui-monospace,monospace; border-color:transparent; padding:7px 8px; }
+.file-row span,.history-row strong { overflow-wrap:anywhere; min-width:0; }
+.file-row[aria-pressed=true] { background:#25423c; color:#d5ffed; }
+.file-row small { color:var(--amber); }
+#history-list { max-height:370px; overflow:auto; }
+.history-row span { color:var(--muted); font-size:12px; text-align:right; }
+.code-heading > label { display:flex; align-items:center; max-width:100%; flex-wrap:wrap; }
+.scroll { overflow:auto; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th,td { text-align:left; border-bottom:1px solid var(--line); padding:9px; overflow-wrap:anywhere; }
+pre { padding:10px 0; background:#0e151f; border:1px solid var(--line); border-radius:8px; max-height:360px; overflow:auto; font:13px/1.65 ui-monospace,monospace; tab-size:4; }
+pre span { display:block; padding:0 10px; min-width:max-content; min-height:1em; }
+pre .active { background:#3b301d; color:#ffdc99; }
+.finding-active { padding:12px; border:1px solid #786133; border-left:3px solid var(--amber); border-radius:8px; background:#2d261a; color:#ffe0a4; }
+#comparison-controls label { min-width:min(270px,100%); }
+#filter-label { width:max-content; max-width:100%; margin-top:12px; }
+@media(max-width:900px) { :root { --rail:164px; } .rail { padding-inline:10px; } .brand { font-size:19px; } }
+@media(max-width:680px) {
+  .rail { position:static; width:auto; display:block; padding:12px 14px; border-right:0; border-bottom:1px solid var(--line); }
+  nav { display:flex; flex-wrap:wrap; margin-top:9px; gap:1px; }
+  nav a { padding:6px; font-size:13px; }
+  nav span { width:16px; }
+  .local { display:none; }
+  main { margin:0; padding:17px 12px 28px; }
+  section { padding:13px; }
+  .inspect-grid { grid-template-columns:minmax(0,1fr); }
+  .explorer { border-right:0; border-bottom:1px solid var(--line); }
+  #file-list { max-height:170px; }
+  .history-row { align-items:start; flex-direction:column; }
+  .history-row span { text-align:left; }
+}
+@media print {
+  :root { color-scheme:light; --ink:#151b22; --muted:#394351; --panel:white; --line:#b4bbc4; --accent:#175738; --track:white; --bg:white; }
+  .rail,.actions,#source-panel,#inspector,#history,#filter-label { display:none !important; }
+  main { margin:0; padding:0; width:auto; }
+  #comparison:has(#compare-metrics:empty) { display:none; }
+  .scroll { overflow:visible; }
+  tr { break-inside:avoid; }
+}
+@media screen{
+:root{--bg:#100e18;--panel:#1a1725;--track:#14121d;--line:#40384d;--ink:#faf3ea;--muted:#c1b6ca;--accent:#ffb484;--rail:200px}
+body{background:radial-gradient(ellipse at 90% 8%,#312239 0,transparent 50%),var(--bg)}
+.rail{background:#15121d;z-index:1}.brand{letter-spacing:-1.4px}.lens{border:2px solid #ffb484;box-shadow:inset 4px -3px #e78274;transform:rotate(-24deg)}.lens:after{width:10px;height:10px;background:#ffce95}
+nav a[aria-current],nav a:hover{background:#402e37;color:#ffd6b5}
+main{max-width:1460px;margin-right:auto}
+.mast{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vw,58px);min-height:230px;align-content:center;border:1px solid #5d4154;border-radius:22px;background:linear-gradient(114deg,#28202e 12%,#3b2635 58%,#22192f)}
+.mast-title{z-index:1;max-width:75%}.mast h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.065em;font-size:clamp(42px,5vw,80px);line-height:1}
+.mast .actions{position:relative;z-index:1;width:100%;margin-top:13px}.primary{background:#ffba90;color:#301d18}.primary:hover{background:#ffcfab}
+.optics{position:absolute;right:-32px;top:50%;width:40%;height:160%;transform:translateY(-50%) rotate(-28deg);display:grid;place-items:center;pointer-events:none;z-index:-1}
+.optics i{position:absolute;width:68%;aspect-ratio:1/1.17;border-radius:50%;border:1px solid #ffb3a085;box-shadow:inset 0 0 24px #cc6d9220;transform:translateX(calc(var(--i)*6px)) rotate(calc(var(--i)*9deg));animation:focus-in 1.1s ease-out both}
+@keyframes focus-in{from{opacity:0;scale:.75}to{opacity:1;scale:1}}
+section{border-radius:18px;padding:clamp(16px,2.2vw,32px);background:linear-gradient(120deg,#211c2b,#191622 75%)}section:not([hidden]){animation:appear .3s ease-out}
+@keyframes appear{from{opacity:.4;translate:0 5px}to{opacity:1;translate:0 0}}
+fieldset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}fieldset label{position:relative;display:grid;align-content:start;gap:9px;padding:16px 12px;min-height:91px;background:#191621;transition:background .18s,border-color .18s}
+fieldset label:before{content:attr(data-icon);font:600 20px/1 monospace;color:#bb9ebf}fieldset input{position:absolute;right:10px;top:10px}fieldset label:has(:checked){border-color:#dd9a7c;background:#382a31;color:#ffd0ae}fieldset label:focus-within{outline:2px solid var(--accent)}
+#source-form .actions{justify-content:flex-end}.metric{background:#211b2b;border-color:#483b50}.metric strong{color:#ffd0a9}
+.chart-row{display:grid;grid-template-columns:minmax(80px,1fr) minmax(70px,2fr) 3ch;align-items:center;width:100%;gap:12px;text-align:left;margin:5px 0;background:transparent;border-color:transparent}.chart-row span{overflow-wrap:anywhere;font:13px monospace}.chart-row i{display:block;background:#332b3c;border-radius:8px;overflow:hidden}.chart-row b{display:block;height:10px;background:linear-gradient(90deg,#b786c2,#ffc19a);transform-origin:left;animation:bar-in .55s ease-out}.chart-row strong{text-align:right}@keyframes bar-in{from{transform:scaleX(0)}}
+#file-chart{margin-bottom:20px}.file-row[aria-pressed=true]{background:#40303a;border-color:#b88472}
+.chart-row{grid-template-columns:minmax(0,1fr) minmax(48px,1fr) 3ch}
+.chart-row span{min-width:0}
+#html-export{border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+#function-details p{overflow-wrap:anywhere}
+.distributions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.distribution{background:var(--track);border:1px solid var(--line);border-radius:12px;padding:14px}
+.distribution h3{margin:0 0 12px}.distribution-body{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.donut{width:106px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.donut strong{display:grid;place-items:center;border-radius:50%;width:69%;aspect-ratio:1;background:var(--track);font-size:24px}
+.legend{list-style:none;margin:0;padding:0;min-width:0}.legend li{margin:5px 0}.legend i{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%}
+.matrix td{text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:800px){fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.mast{min-height:175px}.mast-title{max-width:83%}.optics{width:41%;right:-27px}.mast h1{font-size:43px}.mast p{font-size:13px}fieldset label{min-height:70px}.rail{width:auto}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}
+@media print{.optics,#file-chart{display:none}}
+</style>
+</head>
+<body>
+<aside class="rail" aria-label="Workspace navigation">
+<a class="brand" href="#top"><span class="lens" aria-hidden="true"></span>codnex</a>
+<nav>
+<a href="#top" aria-current="location"><span aria-hidden="true">▦</span> Overview</a>
+<a href="#inspector"><span aria-hidden="true">⌘</span> File inspector</a>
+<a href="#comparison"><span aria-hidden="true">⇄</span> Compare scans</a>
+<a href="#evaluation">Model evaluation</a>
+<a href="#history"><span aria-hidden="true">◷</span> Scan history</a>
+</nav>
+<div class="local"><i></i> Local workspace</div>
+</aside>
+<main id="top">
+<div class="mast">
+<div class="optics" aria-hidden="true"><i style="--i:-6"></i><i style="--i:-5"></i><i style="--i:-4"></i><i style="--i:-3"></i><i style="--i:-2"></i><i style="--i:-1"></i><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i></div><div class="mast-title"><h1>Code workspace</h1><p>Multi-Language Code Quality Analyzer as a Service</p><p id="backend-coverage"></p></div>
+<div class="actions"><button id="export" disabled>↓ Export report</button><button class="primary" id="new-scan">＋ New scan</button></div>
+</div>
+<section id="source-panel">
+<h2>Choose a source</h2>
+<form id="source-form">
+<fieldset><legend>Source type</legend>
+<label data-icon="⑂"><input type="radio" name="mode" value="github"> GitHub repository</label>
+<label data-icon="↑"><input type="radio" name="mode" value="upload"> File or ZIP</label>
+<label data-icon="⌘"><input type="radio" name="mode" value="demo" checked> Sample project</label>
+<label data-icon="◷"><input type="radio" name="mode" value="saved"> Saved scan</label>
+</fieldset>
+<div class="grid" data-mode="github">
+<label>Public repository<input id="repo" placeholder="owner/repository or https://github.com/owner/repository" required></label>
+<label>Revision<input id="ref" placeholder="Branch, tag or commit (default: HEAD)"></label>
+</div>
+<div data-mode="upload" hidden><label>Source file or ZIP<input id="upload" type="file" required disabled></label></div>
+<div data-mode="demo" hidden><label>Sample revision<select id="demo-revision"><option value="baseline">Baseline · original code</option><option value="revised">Revised · fixes applied</option></select></label></div>
+<div data-mode="saved" hidden><label>Report ID<input id="saved" placeholder="Enter the report ID" required disabled></label></div>
+<div class="actions"><button class="primary" id="run">Analyze repository</button></div>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+<section id="overview" hidden>
+<h2 id="report-name"></h2>
+<p id="report-meta"></p>
+<div class="metrics" id="metrics"></div><div id="distributions" class="distributions"></div><div id="file-chart"></div>
+<div class="actions" id="export-actions" hidden>
+<button id="json">Download JSON</button>
+<a id="html-export" download>Download HTML</a>
+<button id="markdown">Download Markdown</button>
+<button id="print">Print or save PDF</button>
+</div>
+<details id="report-tables"><summary>Scan coverage and findings</summary><div class="scroll" id="files"></div>
+<h3>Findings</h3><div class="scroll" id="report-findings"></div></details>
+</section>
+<section id="inspector" hidden>
+<div class="inspect-grid">
+<div class="explorer">
+<h2>Files</h2>
+<label class="sr-only" for="file-search">Filter files</label>
+<input id="file-search" type="search" placeholder="Filter files…">
+<select id="file" hidden></select>
+<div id="file-list" aria-label="Scanned files"></div>
+</div>
+<div class="code-panel">
+<div class="code-heading"><h2 id="inspector-title">File inspector</h2><label>Finding<select id="finding"></select></label></div>
+<p id="coverage"></p>
+<pre id="source" aria-label="Source code"></pre>
+<p id="detail"></p>
+<div id="function-details"></div>
+</div>
+</div>
+</section>
+<section id="comparison" hidden>
+<h2>Compare with an earlier scan</h2>
+<form class="actions" id="comparison-controls">
+<label>Earlier scan<select id="before"></select></label>
+<button class="primary" id="compare">Compare findings</button>
+</form>
+<p id="compare-note" role="status"></p>
+<label id="filter-label" hidden>Show changes<select id="filter"><option>All changes</option><option>Added</option><option>Resolved</option><option>Carried over</option></select></label>
+<div class="metrics" id="compare-metrics"></div>
+<div class="scroll" id="changes"></div>
+</section>
+<section id="evaluation" hidden><h2>Model evaluation</h2><div id="evaluation-data" class="scroll"></div></section>
+<section id="history">
+<div class="section-heading"><h2>Scan history</h2><button id="refresh-history" type="button">Refresh</button></div>
+<p id="history-note" role="status"></p>
+<div id="history-list"></div>
+</section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let current;
+let comparison;
+let busy = false;
+let detailsBeforePrint;
+let filterBeforePrint;
+
+function node(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function table(container, headers, rows) {
+  const result = document.createElement('table');
+  const heading = result.createTHead().insertRow();
+  for (const title of headers) {
+    const cell = node('th', title);
+    cell.scope = 'col';
+    heading.append(cell);
+  }
+  const body = result.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value ?? '';
+  }
+  container.replaceChildren(result);
+}
+
+function metrics(id, items) {
+  $(id).replaceChildren(...items.map(([label, count]) => {
+    const card = node('div', '');
+    card.className = 'metric';
+    card.append(node('strong', count), label);
+    return card;
+  }));
+}
+
+function options(id, items) {
+  $(id).replaceChildren(...items.map(([label, value]) => new Option(label, value)));
+}
+
+function updateMode() {
+  const mode = $('source-form').elements.mode.value;
+  for (const region of document.querySelectorAll('[data-mode]')) {
+    region.hidden = region.dataset.mode !== mode;
+    for (const input of region.querySelectorAll('input')) input.disabled = region.hidden;
+  }
+  $('demo-revision').disabled = mode !== 'demo';
+  $('run').textContent = {github:'Analyze repository',upload:'Analyze upload',demo:'Open sample',saved:'Open scan'}[mode];
+}
+
+async function api(url, config) {
+  if (location.protocol === 'file:') throw new Error('Start codnex with start.ps1 and open the dashboard URL printed in PowerShell.');
+  let response;
+  try { response = await fetch(url, config); }
+  catch { throw new Error('Cannot reach the local codnex service. Run start.ps1 and reload this page.'); }
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof payload.detail === 'string' ? payload.detail : 'The request failed.');
+  return payload;
+}
+
+function findings(report) {
+  return report.files.flatMap(row => row.findings.map(item => ({...item, file:row.file})));
+}
+
+function showFinding() {
+  const file = current.files[Number($('file').value)];
+  const finding = file.findings[$('finding').value];
+  $('detail').classList.toggle('finding-active', Boolean(finding));
+  $('detail').textContent = finding ? `Line ${finding.line} · ${finding.rule} · ${finding.message} Evidence: ${finding.evidence} Suggested fix: ${finding.fix}` : 'No finding selected.';
+  const lines = file.source.split(/\r?\n/);
+  const start = finding ? Math.max(0, finding.line - 4) : 0;
+  const end = finding ? finding.line + 3 : Math.min(lines.length, 250);
+  $('source').replaceChildren(...lines.slice(start, end).map((line, index) => {
+    const number = start + index + 1;
+    const element = node('span', `${String(number).padStart(4)}  ${line}`);
+    if (finding?.line === number) element.className = 'active';
+    return element;
+  }));
+  $('source').hidden = !file.source;
+}
+
+function showFile() {
+  const file = current.files[Number($('file').value)];
+  $('inspector-title').textContent = file.file;
+  renderFiles();
+  $('coverage').textContent = [file.status, ...file.coverage, ...file.notices].join(' · ');
+  options('finding', [['Select a finding', ''], ...file.findings.map((item, index) => [`Line ${item.line} · ${item.rule}`, index])]);
+  $('finding').disabled = !file.findings.length;
+  if (file.findings.length) $('finding').selectedIndex = 1;
+  const details = $('function-details');
+  details.replaceChildren();
+  const functions = file.functions || [];
+  const choice = node('select', '');
+  const label = node('label', 'Function');
+  const result = node('div', '');
+  label.append(choice);
+  details.append(label, result);
+  choice.replaceChildren(...functions.map((f,i) => new Option(f.function_name + ' · L' + f.start_line + '–' + f.end_line,i)));
+  choice.disabled = !functions.length;
+  function renderFunction() {
+    const fn = functions[choice.value];
+    const ai = file.ai || {};
+    const estimate = fn && file.growth.find(g => g.Line === fn.start_line);
+    const prediction = fn && (file.model_predictions || []).find(p =>
+      p.function_name === fn.function_name && p.start_line === fn.start_line && p.end_line === fn.end_line);
+    result.replaceChildren(
+      node('p', estimate ? 'Time ' + estimate.Time + ' · Extra space ' + estimate['Extra space'] + ' · ' + estimate.Explanation : 'Complexity estimate unavailable for this selection.'),
+      node('p', prediction ? 'Local prediction · ' + prediction.label + ' · ' + prediction.model + ' · ' + ai.device + ' · ' + (prediction.input_truncated ? 'Truncated input' : 'Full input') + ' · ' + (ai.dataset_kind || 'Unknown') + ' training data' : ai.message || 'No model prediction recorded.'));
+  }
+  choice.onchange = renderFunction;
+  renderFunction();
+  for (const [title, records] of [['Function metrics', file.metrics], ['Complexity estimates', file.growth]]) {
+    if (!records.length) continue;
+    const holder = node('div', '');
+    holder.className = 'scroll';
+    const keys = Object.keys(records[0]);
+    table(holder, keys, records.map(record => keys.map(key => typeof record[key] === 'object' ? JSON.stringify(record[key]) : record[key])));
+    details.append(node('h3', title), holder);
+  }
+  showFinding();
+}
+
+function renderFindingChart(files) {
+  const chart = $('file-chart');
+  const ranked = files.map((file,index) => ({file,index,count:file.findings.length}))
+    .filter(item => item.count).sort((a,b) => b.count-a.count);
+  chart.replaceChildren(node('h3','Findings by file'));
+  if (!ranked.length) {
+    chart.append(node('p','No findings reported by completed checks.'));
+    return;
+  }
+  for (const {file,index,count} of ranked) {
+    const button = node('button','');
+    button.type = 'button';
+    button.className = 'chart-row';
+    button.title = 'Inspect ' + file.file;
+    const track = node('i','');
+    const bar = node('b','');
+    bar.style.width = (100*count/ranked[0].count) + '%';
+    track.append(bar);
+    button.append(node('span',file.file),track,node('strong',count));
+    button.onclick = () => {
+      $('file-search').value = '';
+      $('file').value = index;
+      showFile();
+      location.hash = 'inspector';
+      $('file-search').focus({preventScroll:true});
+    };
+    chart.append(button);
+  }
+}
+
+function renderDistributions(report) {
+  const categories = new Map();
+  for (const item of findings(report)) categories.set(item.category, (categories.get(item.category) || 0) + 1);
+  const palette = {'Syntax error':'#f28b88','Quality warning':'#ffc078','Potential bug':'#bd9af0',
+    Analyzed:'#85dfbb',Incomplete:'#ffc078',Skipped:'#9b9bb5'};
+  const coverage = ['Analyzed','Incomplete','Skipped'].map(label =>
+    [label,report.files.filter(file => file.status === label).length]);
+  const panels = [['Finding categories', [...categories]], ['Scan coverage',coverage]].map(([title,items]) => {
+    const panel = node('article','');
+    panel.className = 'distribution';
+    panel.append(node('h3',title));
+    const total = items.reduce((sum,[,count]) => sum+count,0);
+    if (!total) {
+      panel.append(node('p', title === 'Finding categories' ? 'No static findings recorded.' : 'No files recorded.'));
+      return panel;
+    }
+    const body = node('div','');
+    body.className = 'distribution-body';
+    const legend = node('ul','');
+    legend.className = 'legend';
+    let position = 0;
+    const segments = [];
+    for (const [label,count] of items) {
+      const color = palette[label] || '#9eb4d4';
+      if (count) segments.push(color + ' ' + position + '% ' + (position += 100*count/total) + '%');
+      const row = node('li','');
+      const swatch = node('i','');
+      swatch.style.background = color;
+      row.append(swatch, label + ' · ' + count);
+      legend.append(row);
+    }
+    const donut = node('div','');
+    donut.className = 'donut';
+    donut.style.background = 'conic-gradient(' + (segments.length===1 ? segments[0]+','+segments[0].split(' ')[0] : segments.join(',')) + ')';
+    donut.setAttribute('aria-hidden','true');
+    donut.append(node('strong',total));
+    body.append(donut,legend);
+    panel.append(body);
+    return panel;
+  });
+  $('distributions').replaceChildren(...panels);
+}
+
+async function showReport(report) {
+  renderFindingChart(report.files);
+  renderDistributions(report);
+  current = report;
+  $('html-export').href = `/reports/${encodeURIComponent(report.id)}/html`;
+  $('html-export').download = `codnex-${report.id}.html`;
+  renderEvaluation(report.model_evaluation);
+  comparison = undefined;
+  $('filter-label').hidden = true;
+  $('changes').replaceChildren();
+  $('compare-metrics').replaceChildren();
+  $('report-tables').open = false;
+  $('report-name').textContent = report.project || 'Saved scan';
+  $('report-meta').textContent = [report.id, report.created_at, report.commit && 'Commit ' + report.commit].filter(Boolean).join(' · ');
+  metrics('metrics', [['Files', report.files.length], ['Findings', findings(report).length],
+    ['Incomplete', report.files.filter(row => row.status === 'Incomplete').length],
+    ['Skipped', report.files.filter(row => row.status === 'Skipped').length]]);
+  table($('files'), ['File', 'Language', 'Coverage', 'Findings'],
+    report.files.map(row => [row.file,row.language,[row.status,...row.coverage].join(' · '),row.findings.length]));
+  table($('report-findings'), ['File','Line','Rule','Finding','Suggested fix'],
+    findings(report).map(item => [item.file,item.line,item.rule,item.message,item.fix]));
+  options('file', report.files.map((row, index) => [row.file,index]));
+  $('file-search').value = '';
+  $('overview').hidden = false;
+  $('export').disabled = false;
+  $('export-actions').hidden = true;
+  $('export').setAttribute('aria-expanded', 'false');
+  $('source-panel').hidden = true;
+  $('inspector').hidden = !report.files.length;
+  if (report.files.length) showFile();
+  $('comparison').hidden = false;
+  options('before', []);
+  $('compare').disabled = true;
+  $('compare-note').textContent = 'Loading earlier scans…';
+  try {
+    const history = await refreshHistory();
+    const index = history.findIndex(item => item.id === report.id);
+    const earlier = history.slice(index < 0 ? 0 : index + 1);
+    options('before', earlier.map(item => [[item.project || 'Saved scan', item.commit?.slice(0,8), item.created_at, item.id.slice(0,8)].filter(Boolean).join(' · '),item.id]));
+    $('compare-note').textContent = earlier.length ? '' : 'Run another scan to compare changes.';
+    $('compare').disabled = !earlier.length;
+  } catch (error) {
+    $('compare-note').textContent = error.message;
+  }
+}
+
+$('source-form').addEventListener('change', updateMode);
+$('file').addEventListener('change', showFile);
+$('finding').addEventListener('change', showFinding);
+$('source-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const mode = event.currentTarget.elements.mode.value;
+  if (busy) return;
+  busy = true;
+  $('run').disabled = true;
+  $('status').className = '';
+  $('status').textContent = mode === 'saved' ? 'Opening scan…' : 'Analyzing source…';
+  try {
+    let result;
+    if (mode === 'github') {
+      result = await api('/reports/github', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({repository:$('repo').value,ref:$('ref').value})});
+    } else if (mode === 'upload') {
+      const body = new FormData();
+      body.append('file', $('upload').files[0]);
+      result = await api('/reports', {method:'POST',body});
+    } else if (mode === 'demo') {
+      result = await api('/reports/demo?revision=' + $('demo-revision').value, {method:'POST'});
+    } else {
+      result = await api('/reports/' + encodeURIComponent($('saved').value.trim()));
+    }
+    await showReport(result);
+    $('status').textContent = 'Scan ready.';
+    $('overview').scrollIntoView({block:'start'});
+  } catch (error) {
+    $('status').className = 'error';
+    $('status').textContent = error.message;
+  } finally {
+    busy = false;
+    $('run').disabled = false;
+  }
+});
+
+function renderChanges() {
+  const selected = $('filter').value;
+  const rows = comparison.changes.filter(row => selected === 'All changes' || row.change === selected);
+  table($('changes'), ['Change','File','Line','Rule','Finding'], rows.map(row => [row.change,row.file,row.line,row.rule,row.message]));
+}
+
+$('filter').addEventListener('change', renderChanges);
+$('comparison-controls').addEventListener('submit', async event => {
+  event.preventDefault();
+  const target = current;
+  $('compare').disabled = true;
+  $('compare-note').textContent = 'Comparing scans…';
+  $('changes').replaceChildren();
+  $('compare-metrics').replaceChildren();
+  comparison = undefined;
+  $('filter-label').hidden = true;
+  try {
+    const baseline = await api('/reports/' + encodeURIComponent($('before').value));
+    if (target !== current) return;
+    const groups = await api('/reports/' + encodeURIComponent(target.id) + '/changes/' + encodeURIComponent(baseline.id));
+    if (target !== current) return;
+    const changes = Object.entries(groups).flatMap(([change,items]) => items.map(item => ({...item,change})));
+    comparison = {baseline_id:baseline.id, changes};
+    metrics('compare-metrics', ['Added','Resolved','Carried over'].map(label => [label,changes.filter(row => row.change === label).length]));
+    for (const card of Array.from($('compare-metrics').children)) {
+      const label = card.lastChild.textContent;
+      const button = node('button', '');
+      button.className = 'metric';
+      button.append(...card.childNodes);
+      button.onclick = () => { $('filter').value = label; renderChanges(); };
+      card.replaceWith(button);
+    }
+    $('filter-label').hidden = false;
+    $('filter').selectedIndex = 0;
+    renderChanges();
+    $('compare-note').textContent = 'Earlier scan ' + (baseline.project || baseline.id) + ' → ' + (target.project || target.id) + ' · Resolved means absent from the newer report. Check coverage before treating it as fixed.';
+  } catch (error) {
+    $('compare-note').textContent = error.message;
+  } finally {
+    if (target === current) $('compare').disabled = false;
+  }
+});
+
+function download(extension, type, content) {
+  const link = node('a', '');
+  link.href = URL.createObjectURL(new Blob([content], {type}));
+  link.download = 'codnex-' + current.id + '.' + extension;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+$('json').onclick = () => download('json', 'application/json', JSON.stringify({...current, comparison}, null, 2));
+$('markdown').onclick = () => {
+  const clean = value => String(value).replace(/[\r\n]+/g,' ').replace(/[&<>]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[char]);
+  const lines = ['# codnex scan report', '', 'Source: ' + clean(current.project || 'Saved scan'),
+    'Scan ID: ' + current.id, 'Scanned: ' + (current.created_at || 'Unknown')];
+  if (current.commit) lines.push('Commit: ' + current.commit);
+  lines.push('', '## Files and findings');
+  for (const file of current.files) {
+    lines.push('', '### ' + clean(file.file), '', file.language + ' · ' + file.status);
+    for (const notice of file.notices) lines.push('- ' + clean(notice));
+    for (const item of file.findings) lines.push(`- Line ${item.line} · ${item.rule} · ${clean(item.message)} Fix: ${clean(item.fix)}`);
+  }
+  if (comparison) {
+    lines.push('', '## Comparison', 'Earlier scan: ' + comparison.baseline_id, '');
+    for (const item of comparison.changes) lines.push(`- ${item.change} · ${clean(item.file)}:${item.line} · ${item.rule} · ${clean(item.message)}`);
+  }
+  download('md', 'text/markdown;charset=utf-8', lines.join('\n'));
+};
+$('print').onclick = () => window.print();
+window.addEventListener('beforeprint', () => {
+  detailsBeforePrint = $('report-tables').open;
+  $('report-tables').open = true;
+  filterBeforePrint = $('filter').value;
+  if (comparison) {
+    $('filter').selectedIndex = 0;
+    renderChanges();
+  }
+});
+window.addEventListener('afterprint', () => {
+  $('report-tables').open = detailsBeforePrint;
+  if (comparison) {
+    $('filter').value = filterBeforePrint;
+    renderChanges();
+  }
+});
+$('export').onclick = () => {
+  $('export-actions').hidden = !$('export-actions').hidden;
+  $('export').setAttribute('aria-expanded', String(!$('export-actions').hidden));
+  if (!$('export-actions').hidden) $('overview').scrollIntoView();
+};
+$('export').setAttribute('aria-controls', 'export-actions');
+$('export').setAttribute('aria-expanded', 'false');
+$('new-scan').onclick = () => {
+  $('source-panel').hidden = false;
+  $('source-panel').scrollIntoView();
+  document.querySelector('input[name=mode]:checked').focus({preventScroll:true});
+};
+$('file-search').addEventListener('input', renderFiles);
+$('refresh-history').onclick = () => refreshHistory().catch(() => {});
+for (const link of document.querySelectorAll('.rail nav a')) {
+  link.addEventListener('click', event => {
+    const region = document.querySelector(link.hash);
+    if (region.hidden) {
+      event.preventDefault();
+      $('new-scan').click();
+    }
+  });
+}
+
+function updateNavigation() {
+  const section = location.hash || '#top';
+  for (const link of document.querySelectorAll('.rail nav a')) {
+    if (link.hash === section) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange', updateNavigation);
+updateNavigation();
+
+function renderFiles() {
+  const query = $('file-search').value.trim().toLowerCase();
+  const buttons = current.files.flatMap((row, index) => {
+    if (!row.file.toLowerCase().includes(query)) return [];
+    const button = node('button', '');
+    button.type = 'button';
+    button.className = 'file-row';
+    button.setAttribute('aria-pressed', String(index === Number($('file').value)));
+    button.append(node('span', row.file), node('small', row.findings.length));
+    button.onclick = () => {
+      $('file').value = index;
+      showFile();
+      $('file-list').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    };
+    return [button];
+  });
+  $('file-list').replaceChildren(...(buttons.length ? buttons : [node('p', 'No matching files.')]));
+}
+
+async function refreshHistory() {
+  try {
+    const history = await api('/reports');
+    $('history-note').textContent = history.length ? '' : 'Your scans will appear here.';
+    $('history-list').replaceChildren(...history.map(scan => {
+      const button = node('button', '');
+      button.type = 'button';
+      button.className = 'history-row';
+      button.append(node('strong', scan.project || 'Saved scan'),
+        node('span', [scan.created_at && new Date(scan.created_at).toLocaleString(), scan.commit?.slice(0,8), scan.id.slice(0,8)].filter(Boolean).join(' · ')));
+      button.onclick = async () => {
+        if (busy) return;
+        busy = true;
+        button.disabled = true;
+        $('run').disabled = true;
+        try {
+          await showReport(await api('/reports/' + encodeURIComponent(scan.id)));
+          $('overview').scrollIntoView();
+        } catch (error) {
+          $('history-note').textContent = error.message;
+        } finally {
+          busy = false;
+          button.disabled = false;
+          $('run').disabled = false;
+        }
+      };
+      return button;
+    }));
+    return history;
+  } catch (error) {
+    $('history-note').textContent = error.message;
+    throw error;
+  }
+}
+
+function renderEvaluation(ev) {
+  $('evaluation').hidden = false;
+  const panel = $('evaluation-data');
+  panel.replaceChildren(node('p', ev ? (ev.evaluation_kind || 'Unknown') + ' dataset · ' + ev.samples + ' samples · ' + ev.model : 'Evaluation unavailable for this scan.'));
+  if (!ev) return;
+  if (ev.labels && ev.confusion_matrix) {
+    const holder = node('div','');
+    panel.append(node('h3','Confusion matrix'), holder);
+    const labels = ev.labels.map(label => label.replaceAll('_',' '));
+    table(holder, ['Actual ↓ / Predicted →', ...labels], ev.confusion_matrix.map((row,i) => [labels[i],...row]));
+    holder.classList.add('matrix');
+    const peak = Math.max(1,...ev.confusion_matrix.flat());
+    for (const row of holder.querySelectorAll('tbody tr')) {
+      for (const cell of Array.from(row.cells).slice(1)) {
+        cell.style.backgroundColor = 'rgba(155,102,191,' + (0.08 + 0.67*Number(cell.textContent)/peak) + ')';
+      }
+    }
+  }
+  const holder = node('div','');
+  panel.append(node('h3','Metrics by language'), holder);
+  table(holder, ['Language','Samples','Precision','Recall','F1'], Object.entries(ev.per_language || {}).map(([lang,m]) =>
+    [lang,m.samples,m.precision,m.recall,m.f1]));
+}
+
+api('/workspace-info').then(info => {
+  $('backend-coverage').textContent = info.languages.join(' · ') + ' | ' + info.device.toUpperCase() +
+    ' | Model coverage: ' + (info.model_languages.join(', ') || 'Unavailable');
+}).catch(() => { $('backend-coverage').textContent = 'Backend coverage unavailable'; });
+updateMode();
+refreshHistory().catch(() => {});
+</script>
+</body>
+</html>

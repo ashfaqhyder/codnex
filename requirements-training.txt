@@ -1,0 +1,4 @@
+# Optional local-training and inference dependencies.  Do not add these to requirements.txt.
+torch>=2.4,<3
+transformers>=4.45,<5
+safetensors>=0.4,<1

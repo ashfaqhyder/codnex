@@ -1,0 +1,10 @@
+{
+  "requested_cuda": true,
+  "actual_model_device": "cuda:0",
+  "training_batch_devices": [
+    "cuda:0"
+  ],
+  "optimizer_steps": 8,
+  "elapsed_seconds": 0.672,
+  "peak_gpu_memory_allocated_bytes": 342551040
+}

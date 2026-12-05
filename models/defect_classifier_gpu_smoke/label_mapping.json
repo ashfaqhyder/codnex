@@ -1,0 +1,8 @@
+{
+  "labels": [
+    "no_labeled_defect",
+    "off_by_one_boundary",
+    "reversed_condition",
+    "premature_return"
+  ]
+}

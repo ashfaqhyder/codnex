@@ -1,0 +1,16 @@
+{
+  "model_id": "local-codeberta-defect-20261202T153602Z",
+  "checkpoint": "huggingface/CodeBERTa-small-v1",
+  "max_tokens": 128,
+  "training_batch_size": 2,
+  "inference_batch_size": 2,
+  "dropout": 0.1,
+  "encoder_frozen": true,
+  "device": "cpu",
+  "trained_at": "2026-12-02T15:36:02.551744+00:00",
+  "languages": [
+    "Python",
+    "JavaScript"
+  ],
+  "dataset_kind": "demonstration"
+}

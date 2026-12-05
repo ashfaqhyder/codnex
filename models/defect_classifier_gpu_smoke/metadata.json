@@ -1,0 +1,26 @@
+{
+  "model_id": "local-codeberta-defect-20261203T143051Z",
+  "checkpoint": "huggingface/CodeBERTa-small-v1",
+  "max_tokens": 128,
+  "training_batch_size": 2,
+  "inference_batch_size": 2,
+  "dropout": 0.1,
+  "encoder_frozen": true,
+  "device": "cuda",
+  "trained_at": "2026-12-03T14:30:51.109329+00:00",
+  "languages": [
+    "Python",
+    "JavaScript"
+  ],
+  "dataset_kind": "demonstration",
+  "training_run": {
+    "requested_cuda": true,
+    "actual_model_device": "cuda:0",
+    "training_batch_devices": [
+      "cuda:0"
+    ],
+    "optimizer_steps": 8,
+    "elapsed_seconds": 0.672,
+    "peak_gpu_memory_allocated_bytes": 342551040
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "python": "3.12.14",
+  "snippets": 20,
+  "configurations": {
+    "ruff": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.35714285714285715,
+      "f1": 0.5263157894736842,
+      "median_ms": 30.63,
+      "mismatches": [
+        {
+          "case": "literal zero",
+          "missed": [
+            [
+              1,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "assigned zero",
+          "missed": [
+            [
+              2,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "zero branch",
+          "missed": [
+            [
+              3,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "merged zero",
+          "missed": [
+            [
+              6,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "None branch",
+          "missed": [
+            [
+              3,
+              "NON"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "assigned None",
+          "missed": [
+            [
+              2,
+              "NON"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "literal index",
+          "missed": [
+            [
+              1,
+              "IDX"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "assigned index",
+          "missed": [
+            [
+              2,
+              "IDX"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "unsupported loop",
+          "missed": [
+            [
+              2,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        }
+      ]
+    },
+    "ast": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 6,
+      "precision": 1.0,
+      "recall": 0.5714285714285714,
+      "f1": 0.7272727272727273,
+      "median_ms": 25.86,
+      "mismatches": [
+        {
+          "case": "assigned zero",
+          "missed": [
+            [
+              2,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "zero branch",
+          "missed": [
+            [
+              3,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "merged zero",
+          "missed": [
+            [
+              6,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "None branch",
+          "missed": [
+            [
+              3,
+              "NON"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "assigned None",
+          "missed": [
+            [
+              2,
+              "NON"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "case": "assigned index",
+          "missed": [
+            [
+              2,
+              "IDX"
+            ]
+          ],
+          "extra": []
+        }
+      ]
+    },
+    "flow": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9285714285714286,
+      "f1": 0.9629629629629629,
+      "median_ms": 23.44,
+      "mismatches": [
+        {
+          "case": "unsupported loop",
+          "missed": [
+            [
+              2,
+              "DIV"
+            ]
+          ],
+          "extra": []
+        }
+      ]
+    }
+  }
+}

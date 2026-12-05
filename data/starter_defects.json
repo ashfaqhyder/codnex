@@ -1,0 +1,194 @@
+[
+  {
+    "id": "py-off-by-one-bug", "group_id": "py-off-by-one", "language": "Python",
+    "label": "off_by_one_boundary", "dataset_kind": "demonstration",
+    "intended_behavior": "Return the zero-based index of the final item, or -1 for an empty list.",
+    "source": "def final_index(items):\n    if not items:\n        return -1\n    return len(items)\n"
+  },
+  {
+    "id": "py-off-by-one-fixed", "group_id": "py-off-by-one", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Return the zero-based index of the final item, or -1 for an empty list.",
+    "source": "def final_index(items):\n    if not items:\n        return -1\n    return len(items) - 1\n"
+  },
+  {
+    "id": "py-reversed-condition-bug", "group_id": "py-reversed-condition", "language": "Python",
+    "label": "reversed_condition", "dataset_kind": "demonstration",
+    "intended_behavior": "Scores below 50 fail; other scores pass.",
+    "source": "def grade(score):\n    if score >= 50:\n        return 'fail'\n    return 'pass'\n"
+  },
+  {
+    "id": "py-reversed-condition-fixed", "group_id": "py-reversed-condition", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Scores below 50 fail; other scores pass.",
+    "source": "def grade(score):\n    if score < 50:\n        return 'fail'\n    return 'pass'\n"
+  },
+  {
+    "id": "py-premature-return-bug", "group_id": "py-premature-return", "language": "Python",
+    "label": "premature_return", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first positive value anywhere in the sequence.",
+    "source": "def first_positive(values):\n    for value in values:\n        if value > 0:\n            return value\n        return None\n"
+  },
+  {
+    "id": "py-premature-return-fixed", "group_id": "py-premature-return", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first positive value anywhere in the sequence.",
+    "source": "def first_positive(values):\n    for value in values:\n        if value > 0:\n            return value\n    return None\n"
+  },
+  {
+    "id": "py-legitimate-early-return-a", "group_id": "py-legitimate-early-return", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "An absent limit is valid and should return zero immediately.",
+    "source": "def usable_limit(limit):\n    if limit is None:\n        return 0\n    return max(limit, 0)\n"
+  },
+  {
+    "id": "py-legitimate-early-return-b", "group_id": "py-legitimate-early-return", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "An empty mapping has no enabled entries, so an early return is correct.",
+    "source": "def enabled_count(settings):\n    if not settings:\n        return 0\n    return sum(settings.values())\n"
+  },
+  {
+    "id": "js-off-by-one-bug", "group_id": "js-off-by-one", "language": "JavaScript",
+    "label": "off_by_one_boundary", "dataset_kind": "demonstration",
+    "intended_behavior": "Return the zero-based index of the final item, or -1 for an empty array.",
+    "source": "function finalIndex(items) {\n  if (items.length === 0) return -1;\n  return items.length;\n}\n"
+  },
+  {
+    "id": "js-off-by-one-fixed", "group_id": "js-off-by-one", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Return the zero-based index of the final item, or -1 for an empty array.",
+    "source": "function finalIndex(items) {\n  if (items.length === 0) return -1;\n  return items.length - 1;\n}\n"
+  },
+  {
+    "id": "js-reversed-condition-bug", "group_id": "js-reversed-condition", "language": "JavaScript",
+    "label": "reversed_condition", "dataset_kind": "demonstration",
+    "intended_behavior": "Scores below 50 fail; other scores pass.",
+    "source": "function grade(score) {\n  if (score >= 50) return 'fail';\n  return 'pass';\n}\n"
+  },
+  {
+    "id": "js-reversed-condition-fixed", "group_id": "js-reversed-condition", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Scores below 50 fail; other scores pass.",
+    "source": "function grade(score) {\n  if (score < 50) return 'fail';\n  return 'pass';\n}\n"
+  },
+  {
+    "id": "js-premature-return-bug", "group_id": "js-premature-return", "language": "JavaScript",
+    "label": "premature_return", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first positive value anywhere in the array.",
+    "source": "function firstPositive(values) {\n  for (const value of values) {\n    if (value > 0) return value;\n    return null;\n  }\n}\n"
+  },
+  {
+    "id": "js-premature-return-fixed", "group_id": "js-premature-return", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first positive value anywhere in the array.",
+    "source": "function firstPositive(values) {\n  for (const value of values) {\n    if (value > 0) return value;\n  }\n  return null;\n}\n"
+  },
+  {
+    "id": "js-legitimate-early-return-a", "group_id": "js-legitimate-early-return", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "A missing limit is valid and should return zero immediately.",
+    "source": "function usableLimit(limit) {\n  if (limit == null) return 0;\n  return Math.max(limit, 0);\n}\n"
+  },
+  {
+    "id": "js-legitimate-early-return-b", "group_id": "js-legitimate-early-return", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "An empty settings object has no enabled entries, so an early return is correct.",
+    "source": "function enabledCount(settings) {\n  if (Object.keys(settings).length === 0) return 0;\n  return Object.values(settings).reduce((total, value) => total + value, 0);\n}\n"
+  },
+  {
+    "id": "py-off-by-one-bug-2", "group_id": "py-off-by-one-2", "language": "Python",
+    "label": "off_by_one_boundary", "dataset_kind": "demonstration",
+    "intended_behavior": "Append after the last list element and return the insertion index.",
+    "source": "def append_slot(items):\n    return len(items) - 1\n"
+  },
+  {
+    "id": "py-off-by-one-fixed-2", "group_id": "py-off-by-one-2", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Append after the last list element and return the insertion index.",
+    "source": "def append_slot(items):\n    return len(items)\n"
+  },
+  {
+    "id": "py-reversed-condition-bug-2", "group_id": "py-reversed-condition-2", "language": "Python",
+    "label": "reversed_condition", "dataset_kind": "demonstration",
+    "intended_behavior": "A user who is not blocked is allowed to continue.",
+    "source": "def is_allowed(blocked):\n    if not blocked:\n        return False\n    return True\n"
+  },
+  {
+    "id": "py-reversed-condition-fixed-2", "group_id": "py-reversed-condition-2", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "A user who is not blocked is allowed to continue.",
+    "source": "def is_allowed(blocked):\n    if not blocked:\n        return True\n    return False\n"
+  },
+  {
+    "id": "py-premature-return-bug-2", "group_id": "py-premature-return-2", "language": "Python",
+    "label": "premature_return", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first even number anywhere in the sequence.",
+    "source": "def first_even(values):\n    for value in values:\n        if value % 2 == 0:\n            return value\n        return None\n"
+  },
+  {
+    "id": "py-premature-return-fixed-2", "group_id": "py-premature-return-2", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first even number anywhere in the sequence.",
+    "source": "def first_even(values):\n    for value in values:\n        if value % 2 == 0:\n            return value\n    return None\n"
+  },
+  {
+    "id": "py-legitimate-early-return-c", "group_id": "py-legitimate-early-return-2", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "A completed job needs no more work, so returning immediately is correct.",
+    "source": "def remaining_steps(done, total):\n    if done >= total:\n        return 0\n    return total - done\n"
+  },
+  {
+    "id": "py-legitimate-early-return-d", "group_id": "py-legitimate-early-return-2", "language": "Python",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Negative input is invalid and correctly exits before the normal calculation.",
+    "source": "def square_nonnegative(value):\n    if value < 0:\n        return None\n    return value * value\n"
+  },
+  {
+    "id": "js-off-by-one-bug-2", "group_id": "js-off-by-one-2", "language": "JavaScript",
+    "label": "off_by_one_boundary", "dataset_kind": "demonstration",
+    "intended_behavior": "Append after the last array element and return the insertion index.",
+    "source": "function appendSlot(items) {\n  return items.length - 1;\n}\n"
+  },
+  {
+    "id": "js-off-by-one-fixed-2", "group_id": "js-off-by-one-2", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Append after the last array element and return the insertion index.",
+    "source": "function appendSlot(items) {\n  return items.length;\n}\n"
+  },
+  {
+    "id": "js-reversed-condition-bug-2", "group_id": "js-reversed-condition-2", "language": "JavaScript",
+    "label": "reversed_condition", "dataset_kind": "demonstration",
+    "intended_behavior": "A user who is not blocked is allowed to continue.",
+    "source": "function isAllowed(blocked) {\n  if (!blocked) return false;\n  return true;\n}\n"
+  },
+  {
+    "id": "js-reversed-condition-fixed-2", "group_id": "js-reversed-condition-2", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "A user who is not blocked is allowed to continue.",
+    "source": "function isAllowed(blocked) {\n  if (!blocked) return true;\n  return false;\n}\n"
+  },
+  {
+    "id": "js-premature-return-bug-2", "group_id": "js-premature-return-2", "language": "JavaScript",
+    "label": "premature_return", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first even number anywhere in the array.",
+    "source": "function firstEven(values) {\n  for (const value of values) {\n    if (value % 2 === 0) return value;\n    return null;\n  }\n}\n"
+  },
+  {
+    "id": "js-premature-return-fixed-2", "group_id": "js-premature-return-2", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Find the first even number anywhere in the array.",
+    "source": "function firstEven(values) {\n  for (const value of values) {\n    if (value % 2 === 0) return value;\n  }\n  return null;\n}\n"
+  },
+  {
+    "id": "js-legitimate-early-return-c", "group_id": "js-legitimate-early-return-2", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "A completed job needs no more work, so returning immediately is correct.",
+    "source": "function remainingSteps(done, total) {\n  if (done >= total) return 0;\n  return total - done;\n}\n"
+  },
+  {
+    "id": "js-legitimate-early-return-d", "group_id": "js-legitimate-early-return-2", "language": "JavaScript",
+    "label": "no_labeled_defect", "dataset_kind": "demonstration",
+    "intended_behavior": "Negative input is invalid and correctly exits before the normal calculation.",
+    "source": "function squareNonnegative(value) {\n  if (value < 0) return null;\n  return value * value;\n}\n"
+  }
+]
